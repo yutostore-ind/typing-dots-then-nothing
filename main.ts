@@ -19,6 +19,17 @@ if (line.length < 1 || line.length > MAX_ENTRY_CHARS) {
   throw new Error(`entry must be 1-${MAX_ENTRY_CHARS} characters, got ${line.length}`);
 }
 
+// Fail loudly rather than write a bad entry: one clean line, and it
+// must keep both timestamps and the meaning of the nothing.
+if (line.trim() !== line || line.includes("\n") || line.includes("  ")) {
+  throw new Error("entry must be a single clean line, unpadded");
+}
+for (const required of ["2:14 a.m.", "the dots meant 'I miss you'", "by 2:15", "the nothing meant"]) {
+  if (!line.includes(required)) {
+    throw new Error(`entry is missing required detail: ${required}`);
+  }
+}
+
 const output = process.env.ENTRY_OUTPUT ?? "/output/entry.txt";
 mkdirSync(dirname(output), { recursive: true });
 writeFileSync(output, line, "utf8");
